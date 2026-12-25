@@ -566,6 +566,20 @@ body.playing #sndBtn{margin-left:auto}
 .g3-ui{transition:opacity .2s}.board-scroll:has(.cut.on) .g3-ui{opacity:0;pointer-events:none}
 @media (max-width:900px){body:not(.playing) header{padding-top:66px}.zones{height:196px}.flip3d,.deckpile{height:154px}}
 @media (max-width:560px){.say{top:8px;bottom:auto;right:8px}.say p{padding:6px 12px;font-size:14px}.zones{grid-template-columns:70px auto minmax(0,1fr)}}
+/* bay sau đuôi */
+.rush{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:repeating-conic-gradient(from var(--ra,0deg) at 50% 45%,#fff0 0deg 7deg,#ffffffc0 7.5deg 8.1deg,#fff0 8.6deg 13deg,#ffffff80 13.3deg 13.7deg,#fff0 14deg 23deg);-webkit-mask:radial-gradient(ellipse at 50% 45%,#0000 46%,#000 96%);mask:radial-gradient(ellipse at 50% 45%,#0000 46%,#000 96%)}
+.rhud{position:absolute;left:50%;bottom:16px;z-index:4;pointer-events:none;display:flex;align-items:baseline;gap:10px;opacity:0;transform:translateX(-50%);transition:opacity .2s;color:#fff;font:800 24px/1 var(--display);-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill}
+.rhud.on{opacity:1}.rhud b{font-size:64px;color:var(--gold);-webkit-text-stroke:.16em var(--ink)}.rhud.pop b{animation:rpop .28s var(--pop)}
+@keyframes rpop{from{transform:scale(1.7)}}
+.riding .g3-ui,.riding .g3-hint{opacity:0;pointer-events:none}
+@media (max-width:560px){.rhud{bottom:8px;font-size:18px}.rhud b{font-size:44px}}
+.dock{transition:transform .28s ease}
+@media (max-width:900px){
+  body.riding .dock{transform:translateY(115%)}
+  body.riding.has3d .board-scroll{position:fixed;inset:0;z-index:30;height:auto;min-height:0;border:0;border-radius:0;box-shadow:none}
+  body.riding .rhud{bottom:calc(26px + env(safe-area-inset-bottom,0px))}.riding .rhud b{font-size:72px}
+}
+@media (max-width:560px){.g3-ui{flex-wrap:nowrap;overflow-x:auto;left:6px;right:6px;top:6px;padding:4px 4px 9px;scrollbar-width:none}.g3-ui::-webkit-scrollbar{display:none}.g3-ui button{flex:none}}
 </style>
 
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -613,7 +627,7 @@ body.playing #sndBtn{margin-left:auto}
   <main class="game" id="game" hidden>
     <div class="board-wrap">
       <div class="board-scroll">
-        <div class="g3-ui"><button type="button" id="g3Follow" aria-pressed="true">Theo tàu</button><button type="button" id="g3All" class="ghost">Toàn cảnh</button><button type="button" id="g3RotL" class="ghost" aria-label="Xoay bàn sang trái">⟲</button><button type="button" id="g3RotR" class="ghost" aria-label="Xoay bàn sang phải">⟳</button><button type="button" id="g3Reset" class="ghost">Góc chuẩn</button><button type="button" id="g3Cine" class="ghost" aria-pressed="true">Cảnh phim: Bật</button></div>
+        <div class="g3-ui"><button type="button" id="g3Follow" aria-pressed="true">Theo tàu</button><button type="button" id="g3All" class="ghost">Toàn cảnh</button><button type="button" id="g3RotL" class="ghost" aria-label="Xoay bàn sang trái">⟲</button><button type="button" id="g3RotR" class="ghost" aria-label="Xoay bàn sang phải">⟳</button><button type="button" id="g3Reset" class="ghost">Góc chuẩn</button><button type="button" id="g3Cine" class="ghost" aria-pressed="true">Cảnh phim: Bật</button><button type="button" id="g3Ride" title="Đổi: camera bay sau đuôi mọi tàu, chỉ tàu người chơi, hoặc tắt">Bay sau đuôi</button></div>
         <div id="g3" aria-label="Bàn chơi, kéo để xoay, chuột phải để dời bàn, lăn chuột để phóng to, bấm vào ô để xem thông tin"></div>
         <div class="say" id="say" aria-live="polite"></div>
         <div class="g3-tip" id="g3Tip" role="dialog" aria-live="polite" hidden></div>
@@ -828,6 +842,8 @@ const SND = (() => {
     hole: t => { tone(900, t, .9, 'sine', .28, 70); noise(t, .8, .1, 300); },
     bump: t => { noise(t, .22, .5, 420); tone(170, t, .28, 'triangle', .5, 60); },
     boom: t => { noise(t, .9, .7, 180); tone(120, t, .8, 'sawtooth', .22, 30); },
+    ride: t => { noise(t + .3, 1.8, .22, 500); tone(130, t + .25, 1.4, 'sawtooth', .07, 620); },
+    whoosh: t => { noise(t, .4, .4, 1100); tone(900, t, .3, 'sine', .1, 260); },
     launch: t => { noise(t, 1.1, .28, 600); tone(110, t, 1, 'sawtooth', .1, 520); },
     win: t => { [0, 2, 4, 5, 4, 5, 7].forEach((n, i) => { tone(P5[n], t + i * .13, .28, 'triangle', .28); tone(P5[n] / 2, t + i * .13, .28, 'sine', .18); }); },
   };
@@ -1306,6 +1322,11 @@ async function step(p, n) {
     p.pos = 1; p.back = false; render(); i0 = 1; await sleep(150);
   }
   if (n < 0) await fxWait();
+  // bay tới: camera sau đuôi tàu, đi qua từng ô; phần dội ngược (nếu có) vẫn chạy trên bàn cờ
+  if (n > i0 && p.pos < FIN && G3.ride) {
+    const a = p.pos, to = Math.min(FIN, a + n - i0), pi = S.players.indexOf(p);
+    if (await G3.ride(pi, a, to, (c, quiet) => { p.pos = c; render(); if (!quiet) SND.play('step', c - a - 1); })) i0 += to - a;
+  }
   let dir = Math.sign(n), bounced = false;
   for (let i = i0; i < Math.abs(n); i++) {
     if (dir > 0 && p.pos >= FIN) { if (!D.exact) break; dir = -1; bounced = true; }
@@ -2636,7 +2657,7 @@ const G3 = (() => {
     x.beginPath(); if (mood === 'happy') { x.arc(64, 68, 13, 0, Math.PI); x.closePath(); x.fill(); } else { x.arc(64, 66, mood === 'zz' ? 6 : 11, .25, Math.PI - .25); x.stroke(); }
     x.fillStyle = 'rgba(255,110,140,.6)'; [-1, 1].forEach(s => { x.beginPath(); x.ellipse(64 + s * 40, 72, 9, 6, 0, 0, 7); x.fill(); }); });
   const lookOut = new THREE.Vector3();
-  const updFaces = t => { lookOut.subVectors(camera.position, controls.target).normalize(); faces.forEach(f => { const u = f.userData, b = (t + u.ph) % 4.6 < .13 ? .12 : 1; f.position.copy(lookOut).multiplyScalar(u.r * 1.14); f.scale.y = u.r * 1.5 * b; }); };
+  const updFaces = t => { lookOut.subVectors(camera.position, controls.target).normalize(); faces.forEach(f => { const u = f.userData; if (ride) { f.parent.getWorldPosition(lookOut); lookOut.subVectors(rideCam.position, lookOut).normalize(); } const b = (t + u.ph) % 4.6 < .13 ? .12 : 1; f.position.copy(lookOut).multiplyScalar(u.r * 1.14); f.scale.y = u.r * 1.5 * b; }); };
   // mặt trời và hành tinh: khối cầu 3D mịn có vân bề mặt, mặt trời có quầng sáng
   const smoothStd = o => new THREE.MeshStandardMaterial({ roughness: .75, metalness: 0, ...o });
   const makePlanet3D = (key, r) => {
@@ -3220,7 +3241,7 @@ const G3 = (() => {
     sel = new THREE.Mesh(new THREE.RingGeometry(T * .66, T * .8, 4, 1), new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }));
     sel.rotation.x = -Math.PI / 2; sel.rotation.z = Math.PI / 4; sel.position.y = TH + .06; sel.visible = false; world.add(sel);
     hideTip();
-    buildProps(T);
+    buildProps(T); buildVista();
     // bóng đổ cứng cho mọi khối
     world.traverse(o => { if (o.isMesh && !(o.material instanceof THREE.MeshBasicMaterial) && !(o.material instanceof THREE.ShadowMaterial)) { o.castShadow = true; o.receiveShadow = true; } });
     { const R = Math.max(W3, H3) / 2 + 18, c = key.shadow.camera; Object.assign(c, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 220 }); c.updateProjectionMatrix(); }
@@ -3307,8 +3328,8 @@ const G3 = (() => {
   api.view = () => ({ target: controls.target.toArray().map(v => +v.toFixed(2)), zoom: +camera.zoom.toFixed(2), follow });
   api.refreshTip = () => { if (selIdx >= 0 && !tip.hidden) fillTip(selIdx); };
   let down = null;
-  addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && (cine || vic || abd || clash || ram || chase)) { e.preventDefault(); e.stopPropagation(); if (chase) endChase(); if (cine) endCine(); if (vic) endVic(); if (abd) endAbd(); if (clash) endClash(); if (ram) endRam(); } }, true);
-  renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; if (cine) endCine(); if (vic) endVic(); if (abd) endAbd(); if (clash) endClash(); if (ram) endRam(); if (chase) endChase(); });
+  addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && (cine || vic || abd || clash || ram || chase || ride)) { e.preventDefault(); e.stopPropagation(); if (ride) endRide(); if (chase) endChase(); if (cine) endCine(); if (vic) endVic(); if (abd) endAbd(); if (clash) endClash(); if (ram) endRam(); } }, true);
+  renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; if (ride) { endRide(); down = null; return; } if (cine) endCine(); if (vic) endVic(); if (abd) endAbd(); if (clash) endClash(); if (ram) endRam(); if (chase) endChase(); });
   renderer.domElement.addEventListener('pointerup', e => {
     if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
     if (moved > 6) { if (follow) setFollow(false); fly = null; return; }
@@ -3673,7 +3694,7 @@ const G3 = (() => {
   };
   let pbg = null;
   api.planetBg = (pi, key) => {
-    api.planetBgOff(true); faces = faces.slice(0, PLANET_POS.length);
+    api.planetBgOff(true); faces = faces.slice(0, faceBase);
     const g = ships[pi]; if (!api.ready || !g || reduce) return;
     const U = 34 * (LAYOUT.r / 19) * S3, col = PLANETS[key]?.color || '#ffffff', R = U * 1.05;
     const d = controls.target.clone().sub(camera.position); d.y = 0; d.normalize();
@@ -4042,6 +4063,104 @@ const G3 = (() => {
     camera.zoom = v.zf + (Math.max(v.zf, 3.2) - v.zf) * a; camera.updateProjectionMatrix();
     if (el >= T4 + .4) endClash();
   };
+  // ---------- Bay sau đuôi: camera phối cảnh hạ xuống sau tàu, bay dọc đường tới ô mới rồi trở lại bàn cờ ----------
+  let ride = null, rideLvl = 0, vista = null, faceBase = 0;
+  try { const v = localStorage.getItem('sr-ride'); if (v !== null) rideLvl = Math.max(0, Math.min(2, +v || 0)); } catch (e) {}
+  const rideCam = new THREE.PerspectiveCamera(60, 1, .3, 2500), rideBtn = $('#g3Ride');
+  const paintRideBtn = () => { rideBtn.textContent = 'Bay sau đuôi: ' + ['Mọi tàu', 'Chỉ người', 'Tắt'][rideLvl]; rideBtn.classList.toggle('ghost', rideLvl === 2); rideBtn.setAttribute('aria-pressed', String(rideLvl < 2)); };
+  rideBtn.onclick = () => { rideLvl = (rideLvl + 1) % 3; try { localStorage.setItem('sr-ride', String(rideLvl)); } catch (e) {} paintRideBtn(); };
+  paintRideBtn();
+  const rush = document.createElement('div'), hud = document.createElement('div'); rush.className = 'rush'; hud.className = 'rhud'; hud.setAttribute('aria-hidden', 'true'); host.parentElement.append(rush, hud);
+  const clamp1 = x => Math.max(0, Math.min(1, x));
+  // chân trời chỉ hiện khi bay: biển mây quanh bàn và vài hành tinh khổng lồ
+  const buildVista = () => {
+    vista = new THREE.Group(); vista.visible = false; world.add(vista);
+    const tex = smoothTex(256, 128, x => { const puffs = [[52, 82, 34], [96, 58, 44], [150, 54, 48], [204, 82, 34], [128, 88, 40]]; x.fillStyle = '#f3b5d6'; puffs.forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }); x.fillStyle = '#fff4f6'; puffs.forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b - 7, r * .9, 0, 7); x.fill(); }); });
+    const rs = seeded(41), mats = [1, .85].map(o => new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: o, depthWrite: false }));
+    const put = (R, y, s, m) => { const a = rs() * 6.283, sp = new THREE.Sprite(m); sp.scale.set(s, s * .5, 1); sp.position.set(Math.cos(a) * (W3 / 2 + R), y, Math.sin(a) * (H3 / 2 + R)); vista.add(sp); };
+    for (let i = 0; i < 46; i++) put(26 + rs() * 60, -9 - rs() * 8, 26 + rs() * 24, mats[0]);
+    for (let i = 0; i < 14; i++) put(90 + rs() * 60, 16 + rs() * 44, 34 + rs() * 26, mats[1]);
+    [['jupiter', -150, 34, -120, 26], ['neptune', 165, 26, -70, 17], ['venus', 60, 46, 190, 22], ['uranus', -170, 22, 90, 15]].forEach(([k, x, y, z, r]) => { const g = makePlanet3D(k, r); g.position.set(x, y, z); vista.add(g); });
+    faceBase = faces.length;
+  };
+  // dải khói đầu cánh
+  const ribbon = (color, w) => {
+    const n = 30, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 6), ix = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(ix);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .75, side: THREE.DoubleSide, depthWrite: false })); m.frustumCulled = false; world.add(m); const L = [];
+    return { m, push(P, side, now) { L.unshift({ P: P.clone(), s: side.clone(), t: now }); while (L.length > n || (L.length > 1 && now - L[L.length - 1].t > 420)) L.pop();
+      for (let i = 0; i < n; i++) { const o = L[Math.min(i, L.length - 1)], k = i >= L.length ? 0 : w * (1 - i / L.length); pos.set([o.P.x + o.s.x * k, o.P.y + o.s.y * k, o.P.z + o.s.z * k, o.P.x - o.s.x * k, o.P.y - o.s.y * k, o.P.z - o.s.z * k], i * 6); } geo.attributes.position.needsUpdate = true; } };
+  };
+  api.ride = (pi, from, to, onCell) => new Promise(res => {
+    const g = ships[pi], pl = S.players[pi], N = to - from;
+    if (!api.ready || reduce || document.hidden || !g || !PTS[to] || N < 2 || rideLvl === 2 || (rideLvl === 1 && pl.ai)) return res(false);
+    if (cine) endCine(); hideTip(); fly = null; controls.enabled = false;
+    const U = 34 * (LAYOUT.r / 19) * S3, path = $('#route'), len = path.getTotalLength(), unit = len / (FIN - 2 + GAP_S + GAP_E), Q = 10;
+    const dAt = s => s <= 1 ? Math.max(0, s) * GAP_S * unit : s <= FIN - 1 ? (GAP_S + s - 1) * unit : Math.min(len, (GAP_S + FIN - 2) * unit + (s - FIN + 1) * GAP_E * unit);
+    const s0 = Math.max(0, from - 1), s1 = Math.min(FIN, to + 2), pts = Array.from({ length: Math.round((s1 - s0) * Q) + 1 }, (_, i) => toV(path.getPointAtLength(dAt(s0 + i / Q)), 0));
+    const at = s => { const x = Math.max(0, Math.min(pts.length - 1.001, (s - s0) * Q)), i = Math.floor(x); return pts[i].clone().lerp(pts[i + 1], x - i); };
+    const dirAt = (a, b) => { const d = at(b).sub(at(a)); if (d.lengthSq() < 1e-6) d.set(0, 0, -1); return d.normalize(); };
+    // vòng kẹo đánh số từng ô; ô cuối là vòng đích nằm trên mặt ô
+    const hoopG = new THREE.TorusGeometry(U * .92, U * .085, 12, 44), hoops = [], cols = ['#ffc93c', '#ff6a8a', '#4fd08a', '#4db4ff'];
+    for (let c = from + 1; c <= to; c++) {
+      const last = c === to, m = new THREE.Mesh(hoopG, new THREE.MeshBasicMaterial({ color: last ? '#ffffff' : cols[c % 4], transparent: true })), P = at(c), d = dirAt(c - .2, c + .2);
+      if (last) { m.rotation.x = Math.PI / 2; m.position.copy(P).setY(TH + .12); } else { m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d); m.position.copy(P).setY(TH + U * .95); }
+      const t = label(c === FIN ? '★' : String(c), last ? '#ffc93c' : '#ffffff', U * (last ? 1.25 : .8)); t.material.depthTest = true; t.position.copy(P).setY(TH + U * (last ? 1.5 : 2.35)); world.add(m); hoops.push({ c, m, t, last, hit: false });
+    }
+    const off = camera.position.clone().sub(controls.target), end = at(to).setY(0), k = [1.25, 1, .72][speedIdx];
+    ride = { g, pl, pi, res, onCell, from, to, N, U, at, dirAt, hoops, hoopG, off, startT: controls.target.clone(), endT: follow ? end : controls.target.clone(), start: g.position.clone(),
+      t0: performance.now(), last: 0, puff: 0, A: .75 * k, fd: Math.min(4.6, .75 + .29 * N) * k, C: .75 * k, cam: dirAt(from - .1, from + 1), roll: 0, ribs: [ribbon('#ffffff', U * .045), ribbon('#ffffff', U * .045)],
+      pass: S.players.map((q, i) => ({ i, s: q.pos })).filter(o => o.i !== pi && !S.players[o.i].done && o.s > from && o.s < to) };
+    vista.visible = true; rideCam.aspect = host.clientWidth / Math.max(1, host.clientHeight); host.parentElement.classList.add('riding'); document.body.classList.add('riding'); SND.play('ride');
+    const me = ride; setTimeout(() => { if (ride === me) endRide(); }, (me.A + me.fd + me.C) * 1000 + 3500);
+  });
+  const endRide = () => {
+    const v = ride; if (!v) return; ride = null;
+    v.hoops.forEach(h => { if (!h.hit) v.onCell(h.c, true); if (!h.gone) { world.remove(h.m); h.m.material.dispose(); drop(h.t); } }); v.hoopG.dispose();
+    v.ribs.forEach(r => { world.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); });
+    const u = v.g.userData, md = u.model; u.col.visible = false; u.flame.scale.set(1, 1, 1); md.rotation.set(0, u.head ?? 0, 0); v.g.position.copy(v.at(v.to)).setY(TH); u.hop = 0; u.hop0 = 0;
+    controls.target.copy(v.endT); camera.position.copy(v.endT).add(v.off); camera.lookAt(v.endT); controls.enabled = true;
+    vista.visible = false; rush.style.opacity = 0; hud.className = 'rhud'; host.parentElement.classList.remove('riding'); document.body.classList.remove('riding'); v.res(true);
+  };
+  const rideD = new THREE.Vector3(), rideT = new THREE.Vector3();
+  const runRide = now => {
+    const v = ride, U = v.U, el = (now - v.t0) / 1000, dt = v.last ? Math.min(.12, (now - v.last) / 1000) : .016; v.last = now;
+    // tăng tốc, giữ đà, hãm lại
+    const t1 = v.A * .55, f = clamp1((el - t1) / v.fd), a = .3, vm = 1 / (1 - a), e = f < a ? vm * f * f / (2 * a) : f < 1 - a ? vm * (f - a / 2) : 1 - vm * (1 - f) * (1 - f) / (2 * a), sp = f <= 0 || f >= 1 ? 0 : Math.min(1, f / a, (1 - f) / a), s = v.from + e * v.N;
+    const P = v.at(s), up = Math.min(sm(clamp1((s - v.from) / .8)), sm(clamp1((v.to - s) / .9))); P.y = TH + U * .95 * up;
+    if (s - v.from < .5) P.lerp(v.start.clone().setY(P.y), 1 - (s - v.from) / .5);
+    const d = v.dirAt(s - .18, s + .18), y0 = Math.atan2(-d.x, -d.z), d2 = v.dirAt(s + .1, s + .5), dy = Math.atan2(-d2.x, -d2.z) - y0, turn = Math.atan2(Math.sin(dy), Math.cos(dy));
+    v.roll += (Math.max(-.85, Math.min(.85, turn * 2.1 * sp)) - v.roll) * (1 - Math.exp(-dt * 8));
+    const g = v.g, u = g.userData, md = u.model; g.position.copy(P); md.position.y = Math.sin(now / 160) * U * .03 * sp + .35 * (1 - clamp1(f * 8)); md.scale.setScalar(1);
+    md.rotation.set((s - v.from < .8 ? .35 : v.to - s < .9 ? -.22 : 0) * sp, y0 + turn * .35 * sp, v.roll); if (u.upd) u.upd(now / 1000);
+    u.col.visible = sp > .15; u.col.scale.set(.8, .8, (.25 + sp * .55) * (.85 + Math.random() * .3));
+    // qua vòng: vòng bung ra, đếm ô
+    v.hoops.forEach(h => { if (!h.last && !h.hit) h.t.visible = h.c - s < 3.3 && h.c - s > .12; if (!h.last && !h.hit) h.m.scale.setScalar(1 + Math.sin(now / 130 + h.c) * .035); if (h.last) { h.m.scale.setScalar(.95 + Math.sin(now / 110) * .1); h.t.position.y = TH + U * (1.5 + Math.sin(now / 180) * .12); }
+      if (h.hit || s < h.c - (h.last ? .02 : 0)) return; h.hit = true; v.onCell(h.c, false);
+      const c = h.m.material.color.getStyle(); h.gone = true;
+      if (h.last) { pulse(h.m.position.clone().setY(TH), '#ffc93c', .3, U * 2.6, 700); burst(P, { n: 26, colors: CONF, size: .16, speed: 5, up: 6, grav: -12, life: 900 }); }
+      else burst(h.m.position, { n: 9, colors: [c, '#ffffff'], geo: 'oct', size: .13, speed: 4, up: 2.5, grav: -6, life: 600 });
+      drop(h.t); addAnim(320, k => { h.m.scale.setScalar(1 + k * .7); h.m.material.opacity = 1 - k; }, () => { world.remove(h.m); h.m.material.dispose(); }); });
+    v.pass.forEach(o => { if (o.hit || s < o.s - .1) return; o.hit = true; SND.play('whoosh'); shipFx(o.i, 800, (w, k) => { w.spin = Math.sin(k * 26) * .7 * (1 - k); }); burst(ships[o.i].position, { n: 12, colors: ['#ffffff', '#ffe07a'], geo: 'oct', size: .14, speed: 4, up: 4, life: 700 }); });
+    // khói đầu cánh và hạt kẹo sau đuôi
+    const right = new THREE.Vector3(-d.z, 0, d.x), wing = right.clone().multiplyScalar(Math.cos(v.roll)).setY(-Math.sin(v.roll));
+    v.ribs.forEach((r, i) => { r.m.visible = sp > .2; r.push(P.clone().addScaledVector(wing, (i ? 1 : -1) * U * .42).addScaledVector(d, -U * .4).setY(P.y + U * .3 + (i ? 1 : -1) * wing.y * U * .42), new THREE.Vector3(0, 1, 0), now); });
+    if (sp > .3 && now - v.puff > 55) { v.puff = now; const m = fxPut(FXG.ball, bm(['#ffb84d', '#ff6a8a', '#ffffff'][Math.floor(Math.random() * 3)]), P.clone().addScaledVector(d, -U * .85).setY(P.y + U * .28)), z0 = U * (.04 + Math.random() * .035); m.scale.setScalar(z0); addAnim(520, k => { m.scale.setScalar(z0 * (1 + k * 1.2)); m.material.opacity = .85 * (1 - k); }, () => drop(m)); }
+    // camera: trộn góc nhìn bàn cờ với góc sau đuôi
+    const inn = sm(clamp1(el / v.A)), out = sm(clamp1((el - t1 - v.fd + .1) / v.C)), w = inn * (1 - out);
+    rideD.copy(v.dirAt(s - .5, s + 1.35)); v.cam.lerp(rideD, 1 - Math.exp(-dt * 6)); v.cam.y = 0; v.cam.normalize();
+    const F = 62 + 17 * sp, Hc = 2 * U * 4.1 * Math.tan(F * Math.PI / 360), base = out > 0 ? v.endT : v.startT;
+    rideT.copy(P).addScaledVector(v.cam, U * 1.5); rideT.y += U * .42; rideT.lerpVectors(base, rideT.clone(), w);
+    rideD.copy(v.off).normalize().lerp(v.cam.clone().multiplyScalar(-1).setY(.4).normalize(), w).normalize();
+    const fov = 6 + (F - 6) * w, H = Math.exp(Math.log((camera.top - camera.bottom) / camera.zoom) * (1 - w) + Math.log(Hc) * w), dist = H / 2 / Math.tan(fov * Math.PI / 360);
+    rideCam.aspect = host.clientWidth / Math.max(1, host.clientHeight); rideCam.fov = fov; rideCam.near = Math.max(.3, dist * .03); rideCam.position.copy(rideT).addScaledVector(rideD, dist);
+    if (sp > .85) rideCam.position.add(new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(U * .03));
+    rideCam.lookAt(rideT); rideCam.rotateZ(-v.roll * -.28 * w); rideCam.updateProjectionMatrix();
+    rush.style.opacity = (Math.max(0, sp - .25) * .9 * w).toFixed(2); rush.style.setProperty('--ra', Math.floor(now / 50) * 47 % 360 + 'deg');
+    const left = v.to - Math.floor(s + .02), txt = left > 0 ? String(left) : 'Đáp!'; if (hud.dataset.n !== txt) { hud.dataset.n = txt; hud.innerHTML = left > 0 ? `<b>${left}</b><span>ô nữa</span>` : '<b>Đáp!</b>'; hud.classList.remove('pop'); void hud.offsetWidth; hud.classList.add('pop'); } hud.classList.toggle('on', w > .5);
+    if (ring) ring.visible = false;
+    if (el >= t1 + v.fd - .1 + v.C) endRide();
+  };
   // nút xoay nhanh 45° và trả về góc chuẩn
   const orbitBy = d => { let done = 0; addAnim(450, k => { const e = sm(k), st = (e - done) * d; done = e; const off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, st); camera.position.copy(controls.target).add(off); camera.lookAt(controls.target); }); };
   $('#g3RotL').onclick = () => orbitBy(Math.PI / 4);
@@ -4056,6 +4175,7 @@ const G3 = (() => {
       const tg = targets.ships[i]; if (!tg) return;
       if (S.players[i] && S.players[i].done && !(vic && vic.g === g)) { g.visible = false; return; }
       if (launchF && launchF.g === g) return;
+      if (ride && ride.g === g) return;
       if ((vic && vic.g === g) || (abd && abd.g === g) || (clash && (clash.A === g || clash.B === g)) || (ram && (ram.W === g || ram.Lo === g)) || (chase && chase.g === g)) return;
       const gap = Math.hypot(tg.x - g.position.x, tg.z - g.position.z); g.userData.hop = (g.userData.hop || 0) * .78 + Math.min(1, gap / 1.6) * .22;
       g.position.lerp(tg, reduce ? 1 : .22);
@@ -4070,7 +4190,7 @@ const G3 = (() => {
     });
     // tên người chơi nhấp nháy trên đầu tàu (tàu đang tới lượt nháy nhanh hơn)
     ships.forEach((g, i) => { const tg = g.userData.tag; if (!tg) return; const md = g.userData.model, busy = !!(cine || vic || abd || clash || ram || chase);
-      tg.visible = g.visible && !busy && md.visible !== false;
+      tg.visible = g.visible && !busy && !(ride && (ride.g === g || rideCam.position.distanceTo(g.position) < ride.U * 7.5)) && md.visible !== false;
       let k = 0; const pi = S.players[i]; for (let j = 0; j < i; j++) { const pj = S.players[j]; if (ships[j].visible && pj && pi && Math.min(pj.pos, FIN) === Math.min(pi.pos, FIN)) k++; }
       tg.position.y = md.position.y + g.userData.tagY * (g.userData.cs ?? 1) + k * g.userData.tagY * 1.2;
       const cur = i === S.cur && !S.over; tg.material.opacity = reduce ? 1 : cur ? (.35 + .65 * (Math.sin(t * 7) > -.3 ? 1 : .15)) : .55 + .45 * Math.abs(Math.sin(t * 2.2 + i)); });
@@ -4092,6 +4212,7 @@ const G3 = (() => {
     else if (ram) runRam(now);
     else if (vic) runVic(now);
     else if (cine) runCine(now);
+    else if (ride) runRide(now);
     else if (fly) {
       const k = Math.min(1, (now - fly.t0) / (reduce ? 1 : 700)), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
       tmp.lerpVectors(fly.tf, fly.tt, e); placeCam(tmp);
@@ -4101,7 +4222,7 @@ const G3 = (() => {
       const f = focusPoint();
       if (f) { tmp.set(f.x, 0, f.z).sub(controls.target).multiplyScalar(reduce ? 1 : .08); controls.target.add(tmp); camera.position.add(tmp); }
     }
-    controls.update(); renderer.render(scene, camera);
+    controls.update(); renderer.render(scene, ride ? rideCam : camera);
   };
   requestAnimationFrame(loop);
   return api;
