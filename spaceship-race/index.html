@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spaceship Race</title>
-<meta name="claude:search" content="Game board đua tàu vũ trụ đồ chơi, giao diện tiếng Việt. Chọn phi công thú, đổ xúc xắc, làm nhiệm vụ và né tàu Thợ Săn để về Trạm Cuối trước. Chơi 1 đến 6 tàu trên cùng một máy, có đối thủ do máy điều khiển, bàn cờ 3D phong cách đồ chơi kẹo.">
+<meta name="claude:search" content="Game board đua tàu vũ trụ đồ chơi, giao diện tiếng Việt. Chọn phi công thú, đổ xúc xắc, làm nhiệm vụ và né tàu Thợ Săn để về Trạm Cuối trước. Chơi 1 đến 6 tàu trên cùng một máy hoặc mỗi người một máy qua mã phòng, có đối thủ do máy điều khiển, bàn cờ 3D phong cách đồ chơi kẹo.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -582,6 +582,23 @@ body.playing #sndBtn{margin-left:auto}
   body.riding .rhud{bottom:calc(26px + env(safe-area-inset-bottom,0px))}.riding .rhud b{font-size:72px}
 }
 @media (max-width:560px){.g3-ui{flex-wrap:nowrap;overflow-x:auto;left:6px;right:6px;top:6px;padding:4px 4px 9px;scrollbar-width:none}.g3-ui::-webkit-scrollbar{display:none}.g3-ui button{flex:none}}
+/* chơi nhiều máy */
+[disabled]{cursor:not-allowed}
+.modetabs{display:flex;flex-wrap:wrap;gap:12px}.modetabs button{background:#fff}.modetabs button[aria-pressed=true]{background:#a58bff}
+#netBox{display:flex;flex-direction:column;gap:18px}#netBox h3{margin:0;font:800 22px var(--display)}#netBox a{color:#6a3fd0;font-weight:700;overflow-wrap:anywhere}
+.netpick2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.netpick2>div{background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:18px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+#joinForm{display:flex;flex-wrap:wrap;gap:12px;width:100%}#joinCode{flex:1 1 130px;min-width:0;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;font:800 24px var(--display);text-transform:uppercase;color:var(--ink);background:var(--deep)}#joinCode::placeholder{text-transform:none;color:#a48fae;font-size:18px}
+.roomcode{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.roomcode>div{background:var(--gold);border:4px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:6px 22px 4px;margin-right:auto}.roomcode small{display:block;font:700 14px var(--pixel)}.roomcode b{font:800 46px/1 var(--display);letter-spacing:.08em}
+.netlink{user-select:all;-webkit-user-select:all;background:#fff;border:3px dashed var(--ink);border-radius:12px;padding:10px;overflow-wrap:anywhere}
+.neterr{margin:0;background:#ffd9dc;border:3px solid var(--ink);border-radius:16px;padding:10px 16px;font-weight:600;color:#8f1735}
+.pcard.me{background:#fff1bf}.pcard .nname{font:800 22px/1.1 var(--display);overflow-wrap:anywhere}.pcard span.pbtn{cursor:default}.pcard span.pbtn:hover{transform:none}.badge.own{background:var(--gold)}
+.addai{min-height:128px;border-style:dashed;border-width:4px;border-radius:24px;background:#ffffff99;box-shadow:none}
+.netwait{display:flex;align-items:center;gap:10px;font-weight:600}.netwait i{width:16px;height:16px;border-radius:50%;background:var(--coral);border:3px solid var(--ink);flex:none;animation:nwait .7s ease-in-out infinite alternate}@keyframes nwait{to{transform:translateY(-6px)}}
+.netpick{background:#efe6ff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px}
+#netTag{background:var(--gold)}#netLeave{background:#fff;font-size:15px;padding:6px 14px;min-height:36px;border-radius:999px;box-shadow:0 4px 0 var(--ink)}
+#netMsg{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 20px);background:#ffd9dc;border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:8px 14px;font-weight:700}#netMsg button{font-size:15px;min-height:38px;padding:6px 12px}
+.btns button:disabled,#startBtn:disabled{filter:saturate(.3);animation:none;transform:none}.dcards button:disabled{color:var(--ink)}
+.pcard{align-content:center}.pcard .prow{flex-wrap:wrap;gap:8px}.pcard .prow .seg{min-height:36px;padding:4px 12px}
 </style>
 
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -592,6 +609,8 @@ body.playing #sndBtn{margin-left:auto}
     <button type="button" id="sndBtn" title="Bật, tắt nhạc hoặc tắt hẳn âm thanh">Âm thanh</button>
     <div class="status" id="status" data-fold="st" hidden>
       <button type="button" class="chip foldbtn" data-fold-btn="st" aria-expanded="true" title="Thu gọn / mở rộng thông tin ván">Thu gọn ▴</button>
+      <button type="button" id="netLeave" data-net="leave" hidden>Rời phòng</button>
+      <span class="chip" id="netTag" hidden></span>
       <span class="chip" id="diffChip">Độ khó: Thường</span>
       <span class="chip" id="roundChip">Vòng 1</span>
       <span class="chip hunter" id="hunterChip">Thợ Săn: chờ</span>
@@ -619,8 +638,10 @@ body.playing #sndBtn{margin-left:auto}
           <button type="button" data-n="5" aria-pressed="false" hidden>5</button>
           <button type="button" data-n="6" aria-pressed="false" hidden>6</button>
         </div></div>
+      <div class="modetabs" id="modeTabs" role="group" aria-label="Cách chơi"><button type="button" data-m="local" aria-pressed="true">Chung một máy</button><button type="button" data-m="net" aria-pressed="false">Nhiều máy</button></div>
+      <div id="netBox" hidden></div>
       <div class="names" id="names"></div>
-      <p class="note">Bấm vào chân dung để đổi phi công. Nút Người / Máy chọn ai điều khiển tàu.</p>
+      <p class="note" id="localNote">Bấm vào chân dung để đổi phi công. Nút Người / Máy chọn ai điều khiển tàu.</p>
       <p id="soloNote" class="note"></p>
     </div>
     <div class="start-row"><button type="button" id="startBtn">Phóng tàu!</button></div>
@@ -734,6 +755,8 @@ body.playing #sndBtn{margin-left:auto}
       <li><b>Thường · 60 ô · 2 xúc xắc · 1–4 tàu</b>: phải dừng đúng ô 60, có đủ mọi loại ô. Bắt đầu 3 khiên, 2 nhiên liệu. Thợ Săn xuất hiện khi có tàu qua ô 20, nổi giận từ vòng 7 và 12. Chơi 1 người có 21 vòng.</li>
       <li><b>Khó · 100 ô · 2 xúc xắc · 1–6 tàu</b>: phải dừng đúng ô 100. Bắt đầu 2 khiên, 1 nhiên liệu, nhiệm vụ cần đổ cao hơn 1 nấc (tối đa 6). Thợ Săn xuất hiện khi có tàu qua ô 20, nổi giận từ vòng 6 và 13. Chơi 1 người có 29 vòng.</li>
     </ul>
+    <h3>Chơi nhiều máy</h3>
+    <p>Chọn <b>Nhiều máy</b>, một người tạo phòng rồi gửi mã hoặc link mời. Mỗi người điều khiển một tàu trên máy của mình. Ai mất mạng thì máy đi hộ, vào lại link là chơi tiếp. Chủ phòng phải giữ trang mở suốt ván.</p>
     <h3>Chơi với máy</h3>
     <ul>
       <li>Đốt nhiên liệu để đổ lại nếu sắp rơi vào hố đen, ô nguy hiểm, ô của Thợ Săn hay sắp bay quá Trạm Cuối, hoặc khi đổ ra số quá nhỏ mà còn dư nhiên liệu.</li>
@@ -742,6 +765,8 @@ body.playing #sndBtn{margin-left:auto}
     <p>Lý do của mỗi quyết định được ghi trong nhật ký chuyến bay.</p>
   </details>
 </div>
+
+<div id="netMsg" role="status" hidden></div>
 
 <div class="over" id="over" hidden>
   <div class="win-rays" aria-hidden="true"></div>
@@ -768,13 +793,15 @@ body.playing #sndBtn{margin-left:auto}
 <script>
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const REDUCE0 = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduce = REDUCE0;   // khi vào lại phòng, bật tạm để tua nhanh
+let LR = Math.random;   // ngẫu nhiên của luật chơi; chơi nhiều máy thì mọi máy dùng chung hạt giống
 // tốc độ chơi: Chậm / Vừa / Nhanh (mặc định Vừa, chậm hơn trước để kịp đọc thẻ)
 const SPEEDS = [['Chậm', 2.2], ['Vừa', 1.6], ['Nhanh', 1]];
 let speedIdx = 1; try { const v = +localStorage.getItem('tcnh-speed'); if (v >= 0 && v < 3 && localStorage.getItem('tcnh-speed') !== null) speedIdx = v; } catch (e) {}
 const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms * SPEEDS[speedIdx][1]));
-const d6 = () => 1 + Math.floor(Math.random() * 6);
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const d6 = () => 1 + Math.floor(LR() * 6);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(LR() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- Phi công: sáu con vật quen thuộc, tự vẽ bằng SVG ---------- */
@@ -1384,7 +1411,7 @@ async function hunterReturn() {
   log(`Thợ Săn xuất hiện trở lại ở ô ${S.hunter}, nhắm <b>${names}</b>`, 'bad');
   follow($('#hunterTok')); resetZones();
   const html = `<h3 style="color:var(--danger)"><svg width="30" height="30" viewBox="-14 -14 28 28" aria-hidden="true"><use href="#hunterArt"/></svg>Thợ Săn xuất hiện</h3><p>${fresh ? 'Đã có tàu dẫn đầu mới.' : 'Tàu dẫn đầu giữ vị trí quá lâu.'} Thợ Săn hiện ra ở ô ${S.hunter}, nhắm <b>${names}</b>.</p>`;
-  if (S.players.some(p => !p.ai)) await choose(html, [['ok', 'Tiếp tục']]); else { paint(html); await sleep(800); }
+  if (!NET.on && S.players.some(p => !p.ai)) await choose(html, [['ok', 'Tiếp tục']]); else { paint(html); await sleep(800); }
 }
 // hai tàu đứng cùng ô: cạnh tranh, tàu thua đổ xúc xắc để biết phải lùi bao nhiêu ô
 const DUELS = [
@@ -1398,7 +1425,7 @@ async function duelCheck(p) {
   if (p.pos <= 0 || p.pos >= FIN) return;
   const q = S.players.find(o => o !== p && o.pos === p.pos);
   if (!q) return;
-  const d = DUELS[Math.floor(Math.random() * DUELS.length)];
+  const d = DUELS[Math.floor(LR() * DUELS.length)];
   const head = `<h3 style="color:${p.color}">${pilotSVG(p.pilot, 44)}${esc(p.name)} <span style="color:var(--muted)">đụng độ</span> ${pilotSVG(q.pilot, 44)}<span style="color:${q.color}">${esc(q.name)}</span></h3>`;
   const card = `<div class="card event"><span class="kind">Nhiệm vụ cạnh tranh · ô ${p.pos}</span><h4>${d.title}</h4><p>${d.text}</p><p class="effect">Mỗi tàu đổ ${nDice()} xúc xắc, ai cao hơn thắng. Tàu thua đổ tiếp 1 xúc xắc, ra bao nhiêu lùi bấy nhiêu ô (quá Trạm Khởi Hành thì về Trạm Khởi Hành). Tàu thua −1 nhiên liệu.</p></div>`;
   log(`<b>${esc(p.name)}</b> và <b>${esc(q.name)}</b> cùng ô ${p.pos}: cạnh tranh “${d.title}”`);
@@ -1893,7 +1920,7 @@ async function rollDie(head, enemy, n = 1) {
 }
 /* Hỏi người chơi, hoặc để máy tự quyết. ai() trả về key hoặc [key, lý do]. */
 async function ask(p, html, opts, ai) {
-  if (!p.ai) return choose(html, opts);
+  if (!p.ai) return NET.on ? NET.ask(p, html, opts, ai) : choose(html, opts);
   const reading = html.includes('class="card');
   paint(html);
   await sleep(reading ? 1500 : 450);
@@ -1973,7 +2000,7 @@ function render() {
   $('#players').innerHTML = S.players.map((p, i) => {
     const sec = sectorOf(p.pos);
     return `<div class="pl${i === S.cur ? ' cur' : ''}">
-      <div class="nm">${pilotSVG(p.pilot, 38)}<span>${esc(p.name)}</span>${shipIcon(p.color, 22)}${p.ai ? '<em class="badge">Máy</em>' : ''}</div>
+      <div class="nm">${pilotSVG(p.pilot, 38)}<span>${esc(p.name)}</span>${shipIcon(p.color, 22)}${p.ai ? '<em class="badge">Máy</em>' : NET.on ? `<em class="badge">${i === NET.you ? 'Bạn' : NET.seats[i]?.off ? 'Mất mạng' : 'Người'}</em>` : ''}</div>
       <div class="sec" style="color:${sec.pal[0]}">${sec.name}</div>
       <div class="row"><span>Vị trí</span><span>${p.pos ? `ô ${p.pos}/${FIN}` : 'Trạm Khởi Hành'}</span></div>
       <div class="row"><span>Khiên</span><span class="pips">${pips(p.shield, MAX_SHIELD, 'sh', '◆', '◇')}</span></div>
@@ -2084,7 +2111,7 @@ async function turn() {
     const k = await ask(p, head + `<p>${where} Còn <b>${dist}</b> ô tới Trạm Cuối: chọn đổ 1 hoặc 2 xúc xắc.</p>`, [['two', 'Đổ 2 xúc xắc'], ['one', 'Đổ 1 xúc xắc']],
       () => (dist <= 6 ? ['one', `chỉ còn ${dist} ô, cần số nhỏ`] : ['two', `còn ${dist} ô, cần số lớn`]));
     nd = k === 'one' ? 1 : 2;
-  } else await ask(p, head + `<p>${p.ai ? 'Máy chuẩn bị đổ xúc xắc.' : 'Đến lượt bạn. Đổ xúc xắc để bay.'} ${where}</p>`, [['go', 'Đổ xúc xắc']]);
+  } else await ask(p, head + `<p>${p.ai ? 'Máy chuẩn bị đổ xúc xắc.' : NET.mine(p) ? 'Đến lượt bạn. Đổ xúc xắc để bay.' : 'Đến lượt ' + esc(p.name) + '.'} ${where}</p>`, [['go', 'Đổ xúc xắc']]);
   let v = await rollWithReroll(p, head, 0, x => aiMove(p, x), nd);
   if (p.bonus) { const nv = Math.max(1, v + p.bonus); log(`<b>${esc(p.name)}</b> điều chỉnh ${p.bonus > 0 ? '+' : ''}${p.bonus}: bay ${nv} ô`); v = nv; p.bonus = 0; }
   paint(head + `<p>Đang bay ${v} ô…</p>`);
@@ -2186,7 +2213,7 @@ async function turn() {
     render();
     if (await checkWin()) return;
   }
-  paint(head + `<p>Kết thúc lượt. ${p.ai ? 'Tàu' : 'Bạn'} đang ở ô ${p.pos}.</p>`);
+  paint(head + `<p>Kết thúc lượt. ${p.ai || !NET.mine(p) ? 'Tàu' : 'Bạn'} đang ở ô ${p.pos}.</p>`);
   await sleep(700);
   nextTurn();
 }
@@ -2238,6 +2265,7 @@ function showOver(t, m, c, o = {}) {
   $('#overRanks').innerHTML = (o.ranks || []).map((q, i) => `<li class="${i ? '' : 'r1'}" style="animation-delay:${.35 + i * .15}s"><span class="md">${md[i] || i + 1}</span>${pilotSVG(q.pilot, 38)}<b>${esc(q.name)}</b><small>Hạng ${i + 1}</small></li>`).join('')
     + (o.last ? `<li class="boom" style="animation-delay:${.35 + (o.ranks || []).length * .15}s"><span class="md">💥</span>${pilotSVG(o.last.pilot, 38)}<b>${esc(o.last.name)}</b><small>Nổ tàu</small></li>` : '');
   $('#overRanks').hidden = !(o.ranks || []).length;
+  $('#againBtn').disabled = false; $('#againBtn').textContent = NET.on ? (NET.host ? 'Về phòng chờ' : 'Chơi tiếp') : 'Chơi lại';
   ov.hidden = false; $('#againBtn').focus();
   if (!lose) winConfetti(c);
 }
@@ -2265,6 +2293,189 @@ function winConfetti(c) {
   winConfetti.id = requestAnimationFrame(loop);
 }
 
+/* ---------- Chơi nhiều máy ----------
+   Các máy nối thẳng với nhau (WebRTC, thư viện PeerJS). Mọi máy chạy cùng một ván với cùng hạt giống ngẫu nhiên;
+   chỉ lựa chọn của người chơi được gửi qua chủ phòng, đánh số thứ tự và lưu lại. Vào lại phòng thì tua nhanh theo danh sách đó. */
+const NET = (() => {
+  const VER = '1', PRE = 'srace-vn-', KEY = 'sr-net', AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', PUB = 'https://evanb011026-newbie.github.io/Game/spaceship-race/';
+  const LIB = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'];
+  const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => AB[b % AB.length]).join('');
+  const blocked = () => /claude(usercontent)?\.(com|ai)$/.test(location.hostname);   // khung của Claude chặn kết nối giữa các máy
+  const N = { mode: false, on: false, host: false, code: '', you: -1, seats: [], started: false, busy: '', err: '', cfg: null, log: [], n: 0 };
+  let peer = null, up = null, pid = '', hashes = [], waiters = new Map(), pending = null, seen = 0, left = false, ff = false, retry = 0, beat = 0;
+  const conns = new Map();   // chủ phòng: mã riêng của khách -> kết nối
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const send = (c, m) => { try { if (c && c.open) c.send(m); } catch (e) {} };
+  const all = m => conns.forEach(c => send(c, m));
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ host: N.host, code: N.code, pid, seats: N.seats, you: N.you, diff: diffKey, cfg: N.cfg, log: N.host ? N.log : [], started: N.started })); } catch (e) {} };
+  const banner = (txt, btn) => { const b = $('#netMsg'); b.hidden = !txt; b.innerHTML = txt ? `<span>${txt}</span>${btn ? '<button type="button" data-net="leave">Rời phòng</button>' : ''}` : ''; };
+  /* ---- dữ liệu nhận từ máy khác luôn được lọc lại ---- */
+  const cleanSeat = s => ({ ai: !!(s && s.ai), off: !!(s && s.off), host: !!(s && s.host), name: String((s && s.name) || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 18) || 'Phi công', pilot: Math.abs(Math.trunc(+(s && s.pilot)) || 0) % 6, style: COLORS.includes(s && s.style) ? s.style : COLORS[0] });
+  const cap = () => (diffKey === 'hard' ? 6 : 4);
+  const freePilot = (want, me) => { const used = N.seats.filter(s => s !== me).map(s => s.pilot); return [want, 0, 1, 2, 3, 4, 5].find(v => !used.includes(v)); };
+  const freeStyle = (want, me) => { const used = N.seats.filter(s => s !== me).map(s => s.style); return [want, ...COLORS].find(v => !used.includes(v)); };
+  // phi công hoặc màu đã có người chọn thì đổi sang loại còn trống; tên mặc định đổi theo phi công
+  const settle = (s, q) => { const dflt = q.name === PILOTS[q.pilot].name || s.ai; s.pilot = freePilot(q.pilot, s); s.style = freeStyle(q.style, s); s.name = dflt ? PILOTS[s.pilot].name : q.name; return s; };
+  const seat = (src, extra) => { const q = cleanSeat(src); return settle({ ...q, ...extra }, q); };
+  const pub = () => N.seats.map(({ pid: _, ...s }) => s);
+  const myInfo = () => { let me = null; try { me = JSON.parse(localStorage.getItem('sr-me')); } catch (e) {} return cleanSeat(me || { name: PILOTS[pilots[0]].name, pilot: pilots[0], style: colors[0] }); };
+  const keepMe = s => { try { localStorage.setItem('sr-me', JSON.stringify({ name: s.name, pilot: s.pilot, style: s.style })); } catch (e) {} };
+  /* ---- kết nối ---- */
+  const lib = () => window.Peer ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = LIB[0]; s.integrity = LIB[1]; s.crossOrigin = 'anonymous'; s.onload = () => (window.Peer ? res() : rej({ type: 'lib' })); s.onerror = () => { s.remove(); rej({ type: 'lib' }); }; document.head.appendChild(s); });
+  const openPeer = id => new Promise((res, rej) => {
+    const opt = { debug: 0, ...(window.__PEER_OPTS || {}) }, p = id ? new Peer(id, opt) : new Peer(opt); let ok = false;
+    const t = setTimeout(() => { if (!ok) { p.destroy(); rej({ type: 'timeout' }); } }, 15000);
+    p.on('open', () => { if (!ok) { ok = true; clearTimeout(t); res(p); } });
+    p.on('error', e => { if (!ok) { clearTimeout(t); p.destroy(); rej(e); } else if (p.onerr) p.onerr(e); });
+    p.on('disconnected', () => setTimeout(() => { if (p === peer && !p.destroyed && p.disconnected) p.reconnect(); }, 1500));
+  });
+  const WHY = { 'peer-unavailable': 'Không tìm thấy phòng này. Kiểm tra lại mã, và nhớ là máy tạo phòng phải đang mở game.', lib: 'Không tải được phần kết nối. Kiểm tra mạng rồi thử lại.', timeout: 'Kết nối quá lâu. Mạng này có thể chặn việc nối máy, hãy thử Wi-Fi hoặc 4G khác.', network: 'Không có mạng hoặc dịch vụ tìm phòng đang bận. Thử lại sau ít phút.', ver: 'Hai máy đang dùng hai bản game khác nhau. Cả hai hãy tải lại trang.', started: 'Phòng này đang chơi dở. Chờ ván sau nhé.', full: 'Phòng đã đủ người.', kick: 'Chủ phòng đã mời bạn ra khỏi phòng.' };
+  const why = e => WHY[e && e.type] || WHY.network;
+
+  async function hostUp() {
+    await lib();
+    for (let i = 0; ; i++) { try { peer = await openPeer(PRE + N.code); break; } catch (e) { if (e.type !== 'unavailable-id' || i > 25 || left) throw e; await wait(2500); } }
+    peer.on('connection', c => { c.on('data', m => { try { fromGuest(c, m); } catch (e) { console.warn(e); } }); c.on('close', () => gone(c)); c.on('error', () => gone(c)); });
+  }
+  const gone = c => { if (!c.pid || conns.get(c.pid) !== c) return; conns.delete(c.pid); const s = N.seats.find(q => q.pid === c.pid); if (!s) return;
+    if (N.started) { s.off = true; s.offAt = Date.now(); } else N.seats.splice(N.seats.indexOf(s), 1); sync(); };
+  const sync = () => { N.you = N.seats.findIndex(s => s.pid === pid); conns.forEach((c, id) => send(c, { t: 'lobby', diff: diffKey, seats: pub(), you: N.seats.findIndex(s => s.pid === id), started: N.started })); save(); draw(); if (S) render(); };
+  const startMsg = id => ({ t: 'start', cfg: N.cfg, log: N.log, you: N.seats.findIndex(s => s.pid === id) });
+  function fromGuest(c, m) {
+    if (!m || typeof m !== 'object') return; c.seen = Date.now();
+    if (m.t === 'hello') {
+      const id = String(m.pid || '').slice(0, 24); if (m.ver !== VER) return send(c, { t: 'bad', why: 'ver' }); if (!id || id === pid) return;
+      let s = N.seats.find(q => q.pid === id);
+      if (!s) { if (N.started) return send(c, { t: 'bad', why: 'started' }); if (N.seats.length >= cap()) return send(c, { t: 'bad', why: 'full' }); s = seat(m.me, { pid: id, ai: false, off: false, host: false }); N.seats.push(s); SND.play('good'); }
+      const old = conns.get(id); c.pid = id; conns.set(id, c); if (old && old !== c) old.close(); s.off = false; sync(); if (N.started) send(c, startMsg(id)); return;
+    }
+    const s = N.seats.find(q => q.pid === c.pid); if (!s || conns.get(c.pid) !== c) return;
+    if (m.t === 'me' && !N.started) { settle(s, cleanSeat(m.me)); sync(); }
+    else if (m.t === 'c') accept(m.idx, m.v);
+    else if (m.t === 'h') check(c, m.idx, m.h);
+    else if (m.t === 'bye') { c.close(); gone(c); }
+  }
+  // chủ phòng chốt lựa chọn theo đúng thứ tự
+  const accept = (idx, v) => { if (idx !== N.log.length || typeof v !== 'string' || v.length > 24) return; N.log.push(v); all({ t: 'c', idx, v }); save(); wake(idx); };
+  const wake = idx => { const w = waiters.get(idx); if (w) { waiters.delete(idx); w(N.log[idx]); } };
+  const early = [];
+  const check = (c, idx, h) => { if (hashes[idx] === undefined) { early.push([c, idx, h]); return; } if (hashes[idx] !== h) send(c, { t: 'resync' }); };
+
+  async function guestUp() {
+    await lib(); if (!peer || peer.destroyed || peer.disconnected) { if (peer) peer.destroy(); peer = await openPeer(); }
+    await new Promise((res, rej) => {
+      const c = peer.connect(PRE + N.code, { reliable: true }); let ok = false; const t = setTimeout(() => { if (!ok) { c.close(); rej({ type: 'timeout' }); } }, 14000);
+      peer.onerr = e => { if (!ok) { clearTimeout(t); rej(e); } };
+      c.on('open', () => { ok = true; clearTimeout(t); up = c; seen = Date.now(); send(c, { t: 'hello', ver: VER, pid, me: myInfo() }); res(); });
+      c.on('data', m => { seen = Date.now(); try { fromHost(m); } catch (e) { console.warn(e); } }); c.on('close', () => { if (ok && up === c) lost(); });
+    });
+  }
+  async function lost() {
+    if (left || N.host) return; up = null; banner('Mất kết nối với chủ phòng, đang nối lại…', true); if (retry) return; retry = 1;
+    while (!left && !up) { try { await guestUp(); } catch (e) { await wait(3000); } }
+    retry = 0; if (!left) banner('');
+  }
+  function fromHost(m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'lobby') {
+      N.seats = (Array.isArray(m.seats) ? m.seats : []).slice(0, 6).map(cleanSeat); N.you = +m.you; if (DIFFS[m.diff]) { diffKey = m.diff; renderDiff(); }
+      if (N.started && !m.started) backToLobby(); if (N.seats[N.you]) keepMe(N.seats[N.you]); N.busy = ''; save(); draw(); if (S) render();
+    } else if (m.t === 'start') {
+      const log = (Array.isArray(m.log) ? m.log : []).map(String), cfg = m.cfg; if (!cfg || !DIFFS[cfg.diff] || !Array.isArray(cfg.seats)) return; N.you = +m.you;
+      if (N.on && N.cfg && N.cfg.seed === cfg.seed) { for (let i = N.log.length; i < log.length; i++) { N.log.push(log[i]); wake(i); } if (pending && pending.idx >= N.log.length) send(up, { t: 'c', ...pending }); }
+      else { N.cfg = { diff: cfg.diff, seed: cfg.seed >>> 0, seats: cfg.seats.slice(0, 6).map(cleanSeat) }; N.log = log; run(); }
+    } else if (m.t === 'c') { if (m.idx === N.log.length) { N.log.push(String(m.v)); wake(m.idx); } }
+    else if (m.t === 'resync') { let last = 0; try { last = +sessionStorage.getItem('sr-rs') || 0; sessionStorage.setItem('sr-rs', Date.now()); } catch (e) {} if (Date.now() - last > 30000) { save(); location.reload(); } }
+    else if (m.t === 'bye') { left = true; banner('Chủ phòng đã đóng phòng.', true); }
+    else if (m.t === 'bad') { left = true; peer && peer.destroy(); forget(); Object.assign(N, { code: '', busy: '', seats: [], err: WHY[m.why] || WHY.network }); draw(); }
+  }
+  /* ---- ván chơi ---- */
+  const setFF = v => { ff = v; reduce = v || REDUCE0; };
+  function run() {
+    N.on = N.started = true; N.n = 0; hashes = []; waiters = new Map(); pending = null; early.length = 0; let a = N.cfg.seed >>> 0;
+    LR = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    diffKey = N.cfg.diff; save(); setFF(N.log.length > 0); $('#netTag').hidden = false; $('#netTag').textContent = `Phòng ${N.code}`; $('#netLeave').hidden = false;
+    launchGame(N.cfg.seats.map(s => ({ name: s.name, ai: s.ai, style: s.style, pilot: s.pilot })));
+  }
+  const hash = () => { let h = 2166136261; for (const ch of JSON.stringify([S.round, S.cur, S.hunter, S.hunterOn, S.players.map(p => [p.pos, p.fuel, p.shield, p.bonus, p.cards.map(c => c.k)])])) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+  const mine = p => !N.on || S.players.indexOf(p) === N.you;
+  let lastMine = false;
+  async function askNet(p, html, opts, ai) {
+    const idx = N.n++, i = S.players.indexOf(p), me = i === N.you, h = hash(); hashes[idx] = h;
+    if (N.host) { for (let k = early.length - 1; k >= 0; k--) if (early[k][1] === idx) { const [c, , g] = early.splice(k, 1)[0]; if (g !== h) send(c, { t: 'resync' }); } } else if (!ff) send(up, { t: 'h', idx, h });
+    const aiKey = () => { const r = ai ? ai() : opts[0][0]; return Array.isArray(r) ? r[0] : r; };
+    let v, waited = false;
+    if (idx < N.log.length) v = N.log[idx];
+    else {
+      if (ff) { setFF(false); render(); }
+      waited = true; const got = new Promise(r => waiters.set(idx, r)), submit = k => { if (N.host) accept(idx, k); else { pending = { idx, v: k }; send(up, { t: 'c', idx, v: k }); } };
+      if (me) { if (!lastMine) SND.play('good'); lastMine = true; document.title = '● Đến lượt bạn'; choose(html, opts).then(k => { act.querySelectorAll('.btns button').forEach(b => { b.disabled = true; }); submit(k); }); }
+      else { lastMine = false; paint(html + `<p class="netwait"><i></i>Đang chờ <b>${esc(p.name)}</b>${N.seats[i] && N.seats[i].off ? ' (mất mạng)' : ''}</p>` + (N.host ? '<div class="btns"><button type="button" class="ghost">Để máy đi hộ</button></div>' : '')); const b = act.querySelector('.btns button'); if (b) b.onclick = () => submit(aiKey()); }
+      // người chơi mất mạng quá lâu: máy đi hộ
+      const iv = N.host ? setInterval(() => { const s = N.seats[i]; if (s && s.off && Date.now() - (s.offAt || 0) > 7000) submit(aiKey()); }, 350) : 0;
+      v = await got; clearInterval(iv); pending = null; document.title = TITLE0;
+    }
+    if (!opts.some(o => o[0] === v)) v = opts[0][0];
+    if (!ff && !me) { paint(html + `<p class="netpick"><b>${esc(p.name)}</b> chọn: ${opts.find(o => o[0] === v)[1]}</p>`); await sleep(waited ? 450 : 250); }
+    return v;
+  }
+  const TITLE0 = document.title;
+  async function backToLobby() {
+    N.started = false; while (S && $('#over').hidden) await wait(300);   // máy chậm: chờ xem hết cảnh cuối
+    N.on = false; N.cfg = null; N.log = []; LR = Math.random; setFF(false); S = null; document.body.classList.remove('playing'); ['#over', '#game', '#status', '#netTag', '#netLeave'].forEach(q => { $(q).hidden = true; }); $('#setup').hidden = false; save(); draw(); window.scrollTo({ top: 0 });
+  }
+  const forget = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
+  const leave = () => { left = true; if (N.host) all({ t: 'bye' }); else send(up, { t: 'bye' }); forget(); setTimeout(() => { if (peer) peer.destroy(); history.replaceState(null, '', location.pathname + location.search); location.reload(); }, 250); };
+  const heart = () => { clearInterval(beat); beat = setInterval(() => { const now = Date.now(); if (N.host) conns.forEach(c => { send(c, { t: 'p' }); if (now - (c.seen || now) > 15000) { c.close(); gone(c); } }); else if (up) { send(up, { t: 'p' }); if (now - seen > 16000) { const c = up; up = null; c.close(); lost(); } } }, 4000); };
+  async function create() { Object.assign(N, { host: true, code: rid(5), busy: 'Đang mở phòng…', err: '' }); pid = rid(16); left = false; N.seats = [seat(myInfo(), { pid, ai: false, host: true, off: false })]; draw(); try { await hostUp(); N.busy = ''; heart(); sync(); } catch (e) { Object.assign(N, { host: false, code: '', busy: '', seats: [], err: why(e) }); draw(); } }
+  async function join(code) { code = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (code.length < 5) { N.err = 'Mã phòng gồm 5 ký tự.'; return draw(); }
+    Object.assign(N, { host: false, code, busy: `Đang vào phòng ${code}…`, err: '' }); pid = pid || rid(16); left = false; draw(); try { await guestUp(); heart(); save(); } catch (e) { Object.assign(N, { code: '', busy: '', err: why(e) }); draw(); } }
+  const setMe = ch => { const s = N.seats[N.you]; if (!s) return; const old = PILOTS[s.pilot].name, q = { ...s, ...ch }; if (ch.pilot !== undefined && s.name === old) q.name = PILOTS[ch.pilot].name; keepMe(q);
+    if (N.host) { settle(s, cleanSeat(q)); sync(); } else send(up, { t: 'me', me: q }); };
+  /* ---- giao diện phòng chờ ---- */
+  const link = () => (blocked() || location.protocol === 'file:' ? PUB : location.origin + location.pathname) + '#phong-' + N.code;
+  function draw() {
+    const box = $('#netBox'); if (!box) return; box.hidden = !N.mode; ['#names', '#count', '#localNote', '#soloNote'].forEach(q => { $(q).hidden = N.mode || (q === '#soloNote' && nPlayers !== 1); });
+    document.querySelectorAll('#modeTabs button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === 'net') === N.mode)));
+    const lob = N.mode && N.code && !N.busy, sb = $('#startBtn'); sb.hidden = N.mode && !(lob && N.host); sb.disabled = N.mode && N.seats.length < 2; document.querySelectorAll('#diff button').forEach(b => { b.disabled = !!(lob && !N.host); });
+    if (!N.mode) return; const err = N.err ? `<p class="neterr" role="alert">${N.err}</p>` : '';
+    if (blocked()) { box.innerHTML = `<p class="note">Bản mở trong Claude không nối được với máy khác. Hãy mở bản trên web để chơi nhiều máy: <a href="${PUB}" target="_blank" rel="noopener">${PUB}</a></p>`; return; }
+    if (N.busy) { box.innerHTML = `<p class="netwait"><i></i>${esc(N.busy)}</p>`; return; }
+    if (!N.code) { box.innerHTML = `${err}<div class="netpick2"><div><h3>Mở phòng mới</h3><p class="note">Bạn làm chủ phòng, rồi gửi mã cho bạn bè.</p><button type="button" data-net="create">Tạo phòng</button></div><div><h3>Vào phòng có sẵn</h3><p class="note">Nhập mã 5 ký tự chủ phòng gửi cho bạn.</p><form id="joinForm"><input id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã phòng" aria-label="Mã phòng" value="${esc(N.want || '')}"><button type="submit">Vào phòng</button></form></div></div>`; return; }
+    const focus = document.activeElement && document.activeElement.id === 'netName', sel = focus ? document.activeElement.selectionStart : 0, typed = focus ? document.activeElement.value : null;
+    box.innerHTML = `${err}<div class="roomcode"><div><small>Mã phòng</small><b>${N.code}</b></div><button type="button" class="ghost" data-net="copy">Sao chép link mời</button><button type="button" class="ghost" data-net="leave">Rời phòng</button></div><div class="names">` + N.seats.map((s, i) => { const me = i === N.you;
+      return `<div class="pcard${me ? ' me' : ''}">${me ? `<button type="button" class="pbtn" data-net="pilot" aria-label="Đổi phi công, đang chọn ${PILOTS[s.pilot].name}">${pilotSVG(s.pilot, 96)}</button><input id="netName" maxlength="18" value="${esc(typed ?? s.name)}" aria-label="Tên của bạn">` : `<span class="pbtn">${pilotSVG(s.pilot, 96)}</span><b class="nname">${esc(s.name)}</b>`}<span class="prow">${shipIcon(colHex(s.style), 34)}<em class="badge">${s.ai ? 'Máy' : me ? 'Bạn' : 'Người'}</em>${s.host ? '<em class="badge own">Chủ phòng</em>' : ''}${N.host && !me ? `<button type="button" class="seg" data-net="kick" data-i="${i}">Bỏ</button>` : ''}</span>${me ? `<span class="sw">${COLOR_GROUPS.map(([, l]) => `<span class="swg">${l.map(([c, nm]) => { const inf = colInfo(c), tk = N.seats.some((o, k) => k !== i && o.style === c); return `<button type="button" class="swc${s.style === c ? ' on' : ''}" style="--c:${colCss(c)};--g:${inf.hex}" data-net="color" data-col="${c}" title="${nm}" aria-label="${nm}"${tk ? ' disabled' : ''}></button>`; }).join('')}</span>`).join('')}</span>` : ''}</div>`; }).join('')
+      + (N.host && N.seats.length < cap() ? '<button type="button" class="addai" data-net="ai">Thêm máy chơi cùng</button>' : '') + `</div><p class="note">${N.host ? (N.seats.length < 2 ? 'Chờ thêm ít nhất một người, hoặc thêm máy, rồi bấm Phóng tàu.' : 'Đủ người thì bấm Phóng tàu. Bạn giữ trang này mở suốt ván nhé.') : 'Chờ chủ phòng bấm Phóng tàu. Chủ phòng chọn chặng bay.'}</p>`;
+    if (focus) { const f = $('#netName'); f.focus(); f.setSelectionRange(sel, sel); }
+  }
+  async function copy(btn) { const u = link(); let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch (e) {} if (ok) { const o = btn.textContent; btn.textContent = 'Đã sao chép'; setTimeout(() => { btn.textContent = o; }, 1600); } else { N.err = ''; const p = document.createElement('p'); p.className = 'note netlink'; p.textContent = u; btn.closest('.roomcode').after(p); } }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-net]'); if (!b) return; const k = b.dataset.net, s = N.seats[N.you];
+    if (k === 'create') create(); else if (k === 'leave') leave(); else if (k === 'copy') copy(b);
+    else if (k === 'pilot') setMe({ pilot: [1, 2, 3, 4, 5].map(d => (s.pilot + d) % 6).find(v => !N.seats.some(o => o !== s && o.pilot === v)) ?? s.pilot });
+    else if (k === 'color') setMe({ style: b.dataset.col });
+    else if (k === 'ai' && N.host && N.seats.length < cap()) { N.seats.push(seat({}, { ai: true, off: false, host: false, pid: '' })); sync(); }
+    else if (k === 'kick' && N.host) { const q = N.seats[+b.dataset.i]; if (!q || q.pid === pid) return; const c = conns.get(q.pid); N.seats.splice(+b.dataset.i, 1); if (c) { conns.delete(q.pid); send(c, { t: 'bad', why: 'kick' }); setTimeout(() => c.close(), 400); } sync(); } });
+  document.addEventListener('submit', e => { if (e.target.id === 'joinForm') { e.preventDefault(); join($('#joinCode').value); } });
+  let nt = 0; document.addEventListener('input', e => { if (e.target.id === 'netName') { clearTimeout(nt); nt = setTimeout(() => setMe({ name: e.target.value }), 350); } });
+  addEventListener('pagehide', () => { if (!N.host && up && !N.started) send(up, { t: 'bye' }); });
+  Object.assign(N, { ask: askNet, mine, setMode(v) { if (N.code) return; N.mode = v; N.err = ''; draw(); },
+    diffChange(k) { if (!N.code) return true; if (!N.host) return false; if (k !== 'hard' && N.seats.length > 4) { while (N.seats.length > 4 && N.seats.some(s => s.ai)) N.seats.splice(N.seats.map(s => s.ai).lastIndexOf(true), 1); if (N.seats.length > 4) { N.err = 'Chặng này chỉ cho 4 tàu, phòng đang có nhiều hơn 4 người.'; draw(); return false; } } N.err = ''; setTimeout(sync); return true; },
+    start() { if (!N.host || N.seats.length < 2) return; clearTimeout(nt); const f = $('#netName'); if (f && N.seats[N.you]) N.seats[N.you].name = cleanSeat({ name: f.value }).name; N.cfg = { diff: diffKey, seed: crypto.getRandomValues(new Uint32Array(1))[0], seats: pub() }; N.log = []; N.started = true; conns.forEach((c, id) => send(c, startMsg(id))); run(); sync(); },
+    again() { if (N.host) { N.seats = N.seats.filter(s => !s.off); N.started = false; sync(); backToLobby(); } else { $('#againBtn').disabled = true; $('#againBtn').textContent = 'Chờ chủ phòng…'; } },
+    async init() {
+      const want = (location.hash.match(/^#phong-([A-Z0-9]{5})$/i) || [])[1]; let sv = null; try { sv = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+      if (want && sv && sv.code !== want.toUpperCase()) { sv = null; forget(); }
+      if (blocked() || (!sv && !want)) return draw(); N.mode = true;
+      if (!sv) { N.want = want.toUpperCase(); draw(); $('#netBox').scrollIntoView({ block: 'center' }); return; }
+      pid = sv.pid; N.code = sv.code; N.host = !!sv.host; N.busy = `Đang vào lại phòng ${sv.code}…`; draw();
+      if (!N.host) { retry = 0; heart(); up = null; await lost(); return; }
+      if (DIFFS[sv.diff]) { diffKey = sv.diff; renderDiff(); } N.seats = sv.seats.map(s => ({ ...cleanSeat(s), pid: s.pid })).filter(s => sv.started || s.ai || s.pid === pid); N.seats.forEach(s => { if (!s.ai && s.pid !== pid) { s.off = true; s.offAt = Date.now() + 15000; } }); N.you = N.seats.findIndex(s => s.pid === pid);
+      if (sv.started && sv.cfg) { N.cfg = sv.cfg; N.log = sv.log || []; N.busy = ''; run(); banner('Đang mở lại phòng…'); }
+      try { await hostUp(); N.busy = ''; heart(); banner(''); sync(); conns.forEach((c, id) => send(c, startMsg(id))); } catch (e) { banner(why(e), true); }
+    } });
+  return N;
+})();
+
 /* ---------- Thiết lập ---------- */
 const pilots = [0, 1, 2, 3, 4, 5];
 const types = ['human', 'ai', 'ai', 'ai', 'ai', 'ai'];
@@ -2276,7 +2487,7 @@ function renderNames() {
   $('#names').innerHTML = Array.from({ length: nPlayers }, (_, i) =>
     `<div class="pcard"><button type="button" class="pbtn" data-pslot="${i}" aria-label="Tàu ${i + 1}: đổi phi công, đang chọn ${PILOTS[pilots[i]].name}" title="Đổi phi công">${pilotSVG(pilots[i], 96)}<em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></em></button><input id="name${i}" maxlength="18" value="${esc(old[i] || defName(i))}" aria-label="Tên tàu ${i + 1}"><span class="prow">${shipIcon(colHex(colors[i]), 34)}<button type="button" class="seg${types[i] === 'ai' ? ' ai' : ''}" data-slot="${i}" aria-label="Tàu ${i + 1}: đổi giữa người và máy">${types[i] === 'ai' ? 'Máy' : 'Người'}</button></span>
       <span class="sw" role="group" aria-label="Màu tàu ${i + 1}">${COLOR_GROUPS.map(([gname, list]) => `<span class="swg"><i class="swl">${gname}</i>${list.map(([c, nm]) => { const taken = colors.slice(0, nPlayers).some((o, k) => k !== i && o === c), inf = colInfo(c); return `<button type="button" class="swc${colors[i] === c ? ' on' : ''}${inf.neon ? ' neon' : ''}" style="--c:${colCss(c)};--g:${inf.hex}" data-col="${c}" data-cslot="${i}" aria-label="${nm}${taken ? ' (tàu khác đã chọn)' : ''}" title="${nm}" aria-pressed="${colors[i] === c}"${taken ? ' disabled' : ''}></button>`; }).join('')}</span>`).join('')}</span></div>`).join('');
-  $('#soloNote').hidden = nPlayers !== 1;
+  $('#soloNote').hidden = NET.mode || nPlayers !== 1;
   document.querySelectorAll('#count button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === nPlayers)));
 }
 function renderDiff() {
@@ -2289,7 +2500,7 @@ function renderDiff() {
 { const sc = $('#speedChip'), paintSp = () => { sc.textContent = 'Tốc độ: ' + SPEEDS[speedIdx][0]; }; paintSp();
   sc.onclick = () => { speedIdx = (speedIdx + 2) % 3; try { localStorage.setItem('tcnh-speed', String(speedIdx)); } catch (e) {} paintSp(); }; }
 $('#count').onclick = e => { const n = e.target.dataset?.n; if (n) { nPlayers = +n; renderNames(); } };
-$('#diff').onclick = e => { const k = e.target.closest('[data-d]')?.dataset.d; if (k) { diffKey = k; renderDiff(); } };
+$('#diff').onclick = e => { const k = e.target.closest('[data-d]')?.dataset.d; if (k && NET.diffChange(k)) { diffKey = k; renderDiff(); } };
 $('#names').onclick = e => {
   const pb = e.target.closest('[data-pslot]');
   if (pb) { // đổi phi công: hoán vị với tàu đang giữ phi công kế tiếp, tên mặc định đổi theo
@@ -2308,6 +2519,10 @@ $('#names').onclick = e => {
   $(`[data-slot="${i}"]`).focus();
 };
 $('#startBtn').onclick = () => {
+  if (NET.mode) return NET.start();
+  launchGame(Array.from({ length: nPlayers }, (_, i) => ({ name: ($('#name' + i).value.trim() || defName(i)), ai: types[i] === 'ai', style: colors[i], pilot: pilots[i] })));
+};
+function launchGame(list) {
   D = DIFFS[diffKey]; SOLO_ROUNDS = D.rounds;
   FIN = D.cells + 1;   // 0 = Trạm Khởi Hành, 1..cells = các ô, cells+1 = Trạm Cuối
   CPS = [0, 20, 40, 60, 80].filter(c => c < D.cells - 1);
@@ -2318,7 +2533,7 @@ $('#startBtn').onclick = () => {
   $('#sectorList').innerHTML = SECT.map((s, i) => `<span style="--sc:${s.pal[0]}">Khu ${i + 1} · ${s.name} · ô ${Math.max(1, i * 20)}–${i === SECT.length - 1 ? D.cells : i * 20 + 19}</span>`).join('');
   $('#board').setAttribute('aria-label', `Bản đồ đường bay ${D.cells} ô`);
   S = {
-    players: Array.from({ length: nPlayers }, (_, i) => ({ name: ($('#name' + i).value.trim() || defName(i)), ai: types[i] === 'ai', color: colHex(colors[i]), style: colors[i], pilot: pilots[i], pos: 0, shield: D.shield, fuel: D.fuel, bonus: 0, skip: false, back: false })),
+    players: list.map(q => ({ ...q, color: colHex(q.style), pos: 0, shield: D.shield, fuel: D.fuel, bonus: 0, skip: false, back: false })),
     cur: 0, round: 1, hunter: 0, hunterOn: false, deckM: [], deckE: [], deckB: [], deckH: [], deckX: [], deckS: [], log: [], over: false, ranks: [], awake: false, turnActive: false, hunterGone: false, prey: null, goneRound: 0
   };
   S.players.forEach(p => { p.cards = [draw('deckS', SUPPORT)]; });
@@ -2327,8 +2542,9 @@ $('#startBtn').onclick = () => {
   log('Phi đội rời Trạm Khởi Hành. Chúc may mắn.');
   window.scrollTo({ top: 0 });
   turn();
-};
-$('#againBtn').onclick = () => { document.body.classList.remove('playing'); $('#over').hidden = true; $('#game').hidden = true; $('#status').hidden = true; $('#setup').hidden = false;  S = null; };
+}
+$('#modeTabs').onclick = e => { const m = e.target.closest('[data-m]'); if (m) NET.setMode(m.dataset.m === 'net'); };
+$('#againBtn').onclick = () => { if (NET.on) return NET.again(); document.body.classList.remove('playing'); $('#over').hidden = true; $('#game').hidden = true; $('#status').hidden = true; $('#setup').hidden = false;  S = null; };
 renderNames();
 renderDiff();
 /* ---------- Tranh mở đầu và hình mức độ khó ---------- */
@@ -4291,6 +4507,7 @@ const G3 = (() => {
   const draw2D = draw;
   draw = function (key, src) { const c = draw2D(key, src); if (G3.drawFx) G3.drawFx(key); return c; };
 }
+NET.init();
 </script>
 
 </body></html>
