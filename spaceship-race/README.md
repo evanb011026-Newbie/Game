@@ -18,4 +18,5 @@ Mỗi tàu do người hoặc máy điều khiển, chơi chung trên một thi�
 
 - Toàn bộ game nằm trong một file `index.html`, không có bước build.
 - Đồ họa 3D dùng Three.js r128 và OrbitControls, tải từ jsDelivr. Nếu không tải được, game tự chuyển sang bàn 2D.
-- Các tùy chọn như tốc độ và cảnh phim được lưu trong `localStorage` của trình duyệt.
+- Sáu phi công thú và tranh mở đầu là SVG vẽ ngay trong file. Âm thanh và nhạc nền được tạo bằng Web Audio, không cần file ngoài.
+- Các tùy chọn như tốc độ, âm thanh và cảnh phim được lưu trong `localStorage` của trình duyệt.
